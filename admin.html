@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawPick Admin — จัดการสินค้า</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f4f0;
+  --white: #ffffff;
+  --brown: #8b5e3c;
+  --brown-dark: #5c3d20;
+  --orange: #e8834a;
+  --green: #22c55e;
+  --red: #ef4444;
+  --muted: #9c7f65;
+  --border: #e8dfd5;
+  --text: #2d1f0e;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(139,94,60,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px; background: var(--brown-dark);
+  display: flex; flex-direction: column;
+  padding: 24px 0; position: fixed;
+  top: 0; left: 0; height: 100vh;
+  z-index: 100;
+}
+.sidebar-logo {
+  font-family: 'Prompt', sans-serif;
+  font-size: 18px; font-weight: 800;
+  color: white; padding: 0 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo span { color: var(--orange); }
+.sidebar-menu { padding: 16px 0; flex: 1; }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; color: rgba(255,255,255,0.6);
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+  text-decoration: none;
+}
+.menu-item:hover { background: rgba(255,255,255,0.08); color: white; }
+.menu-item.active { background: var(--orange); color: white; }
+.menu-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.view-site {
+  display: block; text-align: center;
+  background: rgba(255,255,255,0.1);
+  color: white; text-decoration: none;
+  padding: 9px; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  transition: background 0.2s;
+}
+.view-site:hover { background: rgba(255,255,255,0.2); }
+
+/* ── MAIN ── */
+.main { margin-left: 220px; flex: 1; padding: 28px; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.topbar h1 {
+  font-family: 'Prompt', sans-serif;
+  font-size: 20px; font-weight: 700; color: var(--brown-dark);
+}
+.btn {
+  padding: 9px 20px; border-radius: 8px;
+  font-family: 'Sarabun', sans-serif;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: all 0.2s; display: inline-flex;
+  align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--orange); color: white; }
+.btn-primary:hover { background: var(--brown); }
+.btn-secondary { background: var(--white); color: var(--text); border: 1.5px solid var(--border); }
+.btn-secondary:hover { border-color: var(--orange); color: var(--orange); }
+.btn-danger { background: #fee2e2; color: var(--red); }
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-success { background: #dcfce7; color: #15803d; }
+.btn-success:hover { background: var(--green); color: white; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+
+/* ── STATS ── */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 18px 20px; box-shadow: var(--shadow);
+}
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.stat-value { font-family: 'Prompt', sans-serif; font-size: 24px; font-weight: 700; color: var(--brown-dark); }
+.stat-sub { font-size: 12px; color: var(--green); margin-top: 4px; font-weight: 600; }
+
+/* ── TABLE ── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.card-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-family: 'Prompt', sans-serif; font-size: 15px; font-weight: 700; }
+.search-input {
+  padding: 8px 14px; border-radius: 8px;
+  border: 1.5px solid var(--border);
+  font-family: 'Sarabun', sans-serif; font-size: 13px;
+  outline: none; width: 220px;
+}
+.search-input:focus { border-color: var(--orange); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 16px; text-align: left;
+  font-size: 12px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.6px;
+  background: #fdf8f3;
+  border-bottom: 1px solid var(--border);
+}
+tbody td {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  font-size: 14px; vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #fdf8f3; }
+
+.product-thumb {
+  width: 44px; height: 44px; border-radius: 8px;
+  object-fit: cover; font-size: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff3ea;
+}
+.product-info { display: flex; align-items: center; gap: 12px; }
+.product-name-cell { font-weight: 600; color: var(--brown-dark); }
+.product-brand-cell { font-size: 12px; color: var(--muted); }
+
+.badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 99px; font-size: 11px; font-weight: 700;
+}
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-orange { background: #fff3ea; color: var(--orange); }
+.badge-gray { background: #f1f5f9; color: #64748b; }
+
+.link-preview {
+  font-size: 12px; color: var(--orange);
+  max-width: 150px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+  display: block;
+}
+.no-link { font-size: 12px; color: #ccc; }
+
+.actions { display: flex; gap: 6px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal {
+  background: white; border-radius: 16px;
+  width: 540px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  transform: translateY(20px);
+  transition: transform 0.2s;
+}
+.modal-overlay.show .modal { transform: none; }
+.modal-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: white; z-index: 1;
+}
+.modal-title { font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 700; }
+.modal-close {
+  background: none; border: none; font-size: 20px;
+  cursor: pointer; color: var(--muted); line-height: 1;
+  padding: 4px;
+}
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+  position: sticky; bottom: 0; background: white;
+}
+
+/* ── FORM ── */
+.form-group { margin-bottom: 16px; }
+label { font-size: 13px; font-weight: 600; color: var(--brown-dark); display: block; margin-bottom: 6px; }
+.form-control {
+  width: 100%; padding: 10px 13px;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'Sarabun', sans-serif; font-size: 14px;
+  color: var(--text); outline: none; transition: border-color 0.2s;
+  background: white;
+}
+.form-control:focus { border-color: var(--orange); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* Image upload */
+.img-upload {
+  border: 2px dashed var(--border); border-radius: 10px;
+  padding: 24px; text-align: center; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.img-upload:hover { border-color: var(--orange); background: #fff8f3; }
+.img-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.img-upload-icon { font-size: 32px; margin-bottom: 8px; }
+.img-upload-text { font-size: 13px; color: var(--muted); }
+.img-preview {
+  width: 80px; height: 80px; border-radius: 10px;
+  object-fit: cover; margin: 0 auto 8px;
+  display: none;
+}
+
+/* Stars selector */
+.stars-select { display: flex; gap: 6px; margin-top: 4px; }
+.star-btn {
+  font-size: 22px; cursor: pointer; opacity: 0.3;
+  transition: opacity 0.1s; background: none; border: none;
+  padding: 0;
+}
+.star-btn.active { opacity: 1; }
+
+/* Toggle */
+.toggle-row { display: flex; align-items: center; gap: 10px; }
+.toggle {
+  width: 40px; height: 22px; background: #e2e8f0;
+  border-radius: 99px; position: relative; cursor: pointer;
+  transition: background 0.2s; border: none;
+}
+.toggle.on { background: var(--green); }
+.toggle::after {
+  content: ''; position: absolute;
+  width: 16px; height: 16px; background: white;
+  border-radius: 50%; top: 3px; left: 3px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.toggle.on::after { transform: translateX(18px); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--brown-dark); color: white;
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  transform: translateY(60px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 9999;
+}
+.toast.show { transform: none; opacity: 1; }
+
+@media(max-width:700px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 16px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">🐾 Paw<span>Pick</span></div>
+  <div class="sidebar-menu">
+    <a class="menu-item active" href="#">
+      <span class="menu-icon">📦</span> จัดการสินค้า
+    </a>
+    <a class="menu-item" href="#">
+      <span class="menu-icon">📊</span> ภาพรวม
+    </a>
+    <a class="menu-item" href="#">
+      <span class="menu-icon">📝</span> บทความ
+    </a>
+    <a class="menu-item" href="#">
+      <span class="menu-icon">🔗</span> Affiliate Links
+    </a>
+    <a class="menu-item" href="#">
+      <span class="menu-icon">⚙️</span> ตั้งค่า
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="index.html" class="view-site" target="_blank">🌐 ดูหน้าเว็บ</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <h1>📦 จัดการสินค้า</h1>
+    <button class="btn btn-primary" onclick="openModal()">+ เพิ่มสินค้าใหม่</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">สินค้าทั้งหมด</div>
+      <div class="stat-value" id="statTotal">4</div>
+      <div class="stat-sub">↑ +2 สัปดาห์นี้</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">มี Affiliate Link</div>
+      <div class="stat-value" id="statLinked">0</div>
+      <div class="stat-sub" style="color:var(--orange)">ยังไม่ครบ</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">สินค้าแนะนำ</div>
+      <div class="stat-value" id="statFeatured">1</div>
+      <div class="stat-sub">แสดงอยู่หน้าแรก</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">หมวดหมู่</div>
+      <div class="stat-value">6</div>
+      <div class="stat-sub">แมว สุนัข ปลา ฯลฯ</div>
+    </div>
+  </div>
+
+  <!-- Product Table -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">รายการสินค้า</span>
+      <input class="search-input" type="text" placeholder="🔍 ค้นหาสินค้า..." oninput="filterProducts(this.value)" />
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>สินค้า</th>
+          <th>หมวด</th>
+          <th>ราคา</th>
+          <th>คะแนน</th>
+          <th>Affiliate Link</th>
+          <th>สถานะ</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="productTable"></tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">➕ เพิ่มสินค้าใหม่</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>รูปสินค้า</label>
+        <div class="img-upload" id="imgUploadBox">
+          <input type="file" accept="image/*" onchange="previewImage(event)" />
+          <img class="img-preview" id="imgPreview" src="" alt="" />
+          <div class="img-upload-icon" id="uploadIcon">🖼️</div>
+          <div class="img-upload-text">คลิกหรือลากรูปมาวางที่นี่<br><span style="font-size:11px">PNG, JPG ขนาดไม่เกิน 2MB</span></div>
+        </div>
+        <div class="form-hint">หรือใส่ URL รูปภาพด้านล่าง</div>
+        <input type="text" class="form-control" id="imgUrl" placeholder="https://..." style="margin-top:8px" oninput="previewFromUrl(this.value)" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ชื่อแบรนด์ *</label>
+          <input type="text" class="form-control" id="fBrand" placeholder="เช่น Royal Canin" />
+        </div>
+        <div class="form-group">
+          <label>หมวดหมู่ *</label>
+          <select class="form-control" id="fCategory">
+            <option value="แมว">🐱 แมว</option>
+            <option value="สุนัข">🐶 สุนัข</option>
+            <option value="สัตว์เล็ก">🐹 สัตว์เล็ก</option>
+            <option value="ปลา">🐟 ปลา</option>
+            <option value="กระต่าย">🐰 กระต่าย</option>
+            <option value="นก">🦜 นก</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ชื่อสินค้า *</label>
+        <input type="text" class="form-control" id="fName" placeholder="เช่น อาหารแมวโต Indoor Adult 2kg" />
+      </div>
+
+      <div class="form-group">
+        <label>รายละเอียดสั้นๆ</label>
+        <input type="text" class="form-control" id="fDesc" placeholder="เช่น สูตรพิเศษสำหรับแมวเลี้ยงในบ้าน" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ราคาปัจจุบัน (บาท) *</label>
+          <input type="number" class="form-control" id="fPrice" placeholder="485" />
+        </div>
+        <div class="form-group">
+          <label>ราคาเดิม (บาท)</label>
+          <input type="number" class="form-control" id="fPriceOld" placeholder="620" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>🔗 Shopee Affiliate Link *</label>
+        <input type="text" class="form-control" id="fAffLink" placeholder="https://s.shopee.co.th/xxxxxxx" />
+        <div class="form-hint">ได้จาก Shopee Affiliate → คัดลอกลิงก์สินค้า</div>
+      </div>
+
+      <div class="form-group">
+        <label>คะแนนรีวิว</label>
+        <div class="stars-select" id="starsSelect">
+          <button class="star-btn active" data-val="1" onclick="setStar(1)">★</button>
+          <button class="star-btn active" data-val="2" onclick="setStar(2)">★</button>
+          <button class="star-btn active" data-val="3" onclick="setStar(3)">★</button>
+          <button class="star-btn active" data-val="4" onclick="setStar(4)">★</button>
+          <button class="star-btn" data-val="5" onclick="setStar(5)">★</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>จำนวนรีวิว</label>
+        <input type="number" class="form-control" id="fReviews" placeholder="1204" />
+      </div>
+
+      <div class="form-group">
+        <div class="toggle-row">
+          <button class="toggle on" id="toggleFeatured" onclick="toggleBtn(this)"></button>
+          <label style="margin:0">แสดงเป็นสินค้าแนะนำ (หน้าแรก)</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="toggle-row">
+          <button class="toggle on" id="toggleActive" onclick="toggleBtn(this)"></button>
+          <label style="margin:0">เปิดใช้งาน (แสดงในเว็บ)</label>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveProduct()">💾 บันทึกสินค้า</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──
+let products = JSON.parse(localStorage.getItem('pawpick_products') || '[]');
+let editingId = null;
+let currentStar = 4;
+
+// Default products if empty
+if (products.length === 0) {
+  products = [
+    { id: 1, brand: 'Royal Canin', name: 'อาหารแมวโต Indoor Adult 2kg', desc: 'สูตรพิเศษสำหรับแมวเลี้ยงในบ้าน', category: 'แมว', price: 485, priceOld: 620, stars: 5, reviews: 1204, affLink: '', imgUrl: '', featured: true, active: true },
+    { id: 2, brand: 'Catit', name: 'ของเล่นแมว Senses 2.0 แทร็กบอล', desc: 'กระตุ้นสัญชาตญาณล่าเหยื่อ', category: 'แมว', price: 299, priceOld: 390, stars: 4, reviews: 867, affLink: '', imgUrl: '', featured: false, active: true },
+    { id: 3, brand: 'Pettex', name: 'ทรายแมวเบนโทไนต์ กลิ่นลาเวนเดอร์ 10L', desc: 'จับตัวเป็นก้อนเร็ว ดูดซับกลิ่นดีเยี่ยม', category: 'แมว', price: 159, priceOld: 199, stars: 5, reviews: 2341, affLink: '', imgUrl: '', featured: false, active: true },
+    { id: 4, brand: 'Zeedog', name: 'ที่นอนแมวทรงโดนัท นุ่มพิเศษ M', desc: 'วัสดุ Memory Foam ซักได้', category: 'แมว', price: 349, priceOld: 450, stars: 4, reviews: 543, affLink: '', imgUrl: '', featured: false, active: true },
+  ];
+  saveData();
+}
+
+function saveData() {
+  localStorage.setItem('pawpick_products', JSON.stringify(products));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = products.length;
+  document.getElementById('statLinked').textContent = products.filter(p => p.affLink).length;
+  document.getElementById('statFeatured').textContent = products.filter(p => p.featured).length;
+}
+
+// ── Render Table ──
+function renderTable(list) {
+  const tbody = document.getElementById('productTable');
+  if (!list) list = products;
+  tbody.innerHTML = list.map(p => `
+    <tr>
+      <td>
+        <div class="product-info">
+          <div class="product-thumb">${p.imgUrl ? `<img src="${p.imgUrl}" style="width:44px;height:44px;border-radius:8px;object-fit:cover">` : getCatEmoji(p.category)}</div>
+          <div>
+            <div class="product-name-cell">${p.name}</div>
+            <div class="product-brand-cell">${p.brand}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-orange">${p.category}</span></td>
+      <td><strong>฿${p.price.toLocaleString()}</strong>${p.priceOld ? `<br><span style="font-size:11px;color:#ccc;text-decoration:line-through">฿${p.priceOld.toLocaleString()}</span>` : ''}</td>
+      <td>${'★'.repeat(p.stars)}<span style="color:#ddd">${'★'.repeat(5-p.stars)}</span><br><span style="font-size:11px;color:var(--muted)">${p.reviews ? p.reviews.toLocaleString() + ' รีวิว' : '-'}</span></td>
+      <td>${p.affLink ? `<a href="${p.affLink}" target="_blank" class="link-preview">🔗 ${p.affLink}</a>` : '<span class="no-link">ยังไม่มีลิงก์</span>'}</td>
+      <td>${p.active ? '<span class="badge badge-green">เปิดใช้</span>' : '<span class="badge badge-gray">ปิด</span>'}${p.featured ? ' <span class="badge badge-orange">⭐ แนะนำ</span>' : ''}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="editProduct(${p.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+  updateStats();
+}
+
+function getCatEmoji(cat) {
+  const map = { แมว: '🐱', สุนัข: '🐶', 'สัตว์เล็ก': '🐹', ปลา: '🐟', กระต่าย: '🐰', นก: '🦜' };
+  return map[cat] || '🐾';
+}
+
+function filterProducts(q) {
+  const filtered = products.filter(p =>
+    p.name.includes(q) || p.brand.includes(q) || p.category.includes(q)
+  );
+  renderTable(filtered);
+}
+
+// ── Modal ──
+function openModal(id) {
+  editingId = id || null;
+  document.getElementById('modalTitle').textContent = id ? '✏️ แก้ไขสินค้า' : '➕ เพิ่มสินค้าใหม่';
+  clearForm();
+  if (id) {
+    const p = products.find(x => x.id === id);
+    document.getElementById('fBrand').value = p.brand;
+    document.getElementById('fName').value = p.name;
+    document.getElementById('fDesc').value = p.desc;
+    document.getElementById('fCategory').value = p.category;
+    document.getElementById('fPrice').value = p.price;
+    document.getElementById('fPriceOld').value = p.priceOld || '';
+    document.getElementById('fAffLink').value = p.affLink || '';
+    document.getElementById('fReviews').value = p.reviews || '';
+    document.getElementById('imgUrl').value = p.imgUrl || '';
+    if (p.imgUrl) previewFromUrl(p.imgUrl);
+    setStar(p.stars || 4);
+    if (!p.featured) document.getElementById('toggleFeatured').classList.remove('on');
+    else document.getElementById('toggleFeatured').classList.add('on');
+    if (!p.active) document.getElementById('toggleActive').classList.remove('on');
+    else document.getElementById('toggleActive').classList.add('on');
+  }
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  editingId = null;
+}
+
+function closeOnOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function clearForm() {
+  ['fBrand','fName','fDesc','fPrice','fPriceOld','fAffLink','fReviews','imgUrl'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('uploadIcon').style.display = 'block';
+  document.getElementById('fCategory').value = 'แมว';
+  setStar(4);
+  document.getElementById('toggleFeatured').classList.add('on');
+  document.getElementById('toggleActive').classList.add('on');
+}
+
+function editProduct(id) { openModal(id); }
+
+function deleteProduct(id) {
+  if (!confirm('ลบสินค้านี้?')) return;
+  products = products.filter(p => p.id !== id);
+  saveData(); renderTable();
+  showToast('🗑 ลบสินค้าแล้ว');
+}
+
+function saveProduct() {
+  const name = document.getElementById('fName').value.trim();
+  const brand = document.getElementById('fBrand').value.trim();
+  const price = parseFloat(document.getElementById('fPrice').value);
+  if (!name || !brand || !price) { showToast('⚠️ กรุณากรอกข้อมูลที่จำเป็น', true); return; }
+
+  const data = {
+    brand, name,
+    desc: document.getElementById('fDesc').value,
+    category: document.getElementById('fCategory').value,
+    price,
+    priceOld: parseFloat(document.getElementById('fPriceOld').value) || 0,
+    affLink: document.getElementById('fAffLink').value.trim(),
+    reviews: parseInt(document.getElementById('fReviews').value) || 0,
+    imgUrl: document.getElementById('imgUrl').value.trim(),
+    stars: currentStar,
+    featured: document.getElementById('toggleFeatured').classList.contains('on'),
+    active: document.getElementById('toggleActive').classList.contains('on'),
+  };
+
+  if (editingId) {
+    const idx = products.findIndex(p => p.id === editingId);
+    products[idx] = { ...products[idx], ...data };
+    showToast('✅ อัปเดตสินค้าแล้ว');
+  } else {
+    data.id = Date.now();
+    products.push(data);
+    showToast('✅ เพิ่มสินค้าแล้ว');
+  }
+
+  saveData(); renderTable(); closeModal();
+}
+
+// ── Image preview ──
+function previewImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('imgUrl').value = ev.target.result;
+    showPreviewImg(ev.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewFromUrl(url) {
+  if (url.startsWith('http') || url.startsWith('data:')) showPreviewImg(url);
+}
+
+function showPreviewImg(src) {
+  const img = document.getElementById('imgPreview');
+  img.src = src; img.style.display = 'block';
+  document.getElementById('uploadIcon').style.display = 'none';
+}
+
+// ── Stars ──
+function setStar(val) {
+  currentStar = val;
+  document.querySelectorAll('.star-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) <= val);
+  });
+}
+
+// ── Toggle ──
+function toggleBtn(el) { el.classList.toggle('on'); }
+
+// ── Toast ──
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isErr ? '#ef4444' : 'var(--brown-dark)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Init ──
+renderTable();
+</script>
+</body>
+</html>
