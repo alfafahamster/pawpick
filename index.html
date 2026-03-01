@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawPick — เปรียบเทียบสินค้าสัตว์เลี้ยง</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf6f0;
+  --warm: #f5ede0;
+  --brown: #8b5e3c;
+  --brown-dark: #5c3d20;
+  --orange: #e8834a;
+  --orange-light: #f4a96a;
+  --green: #4a7c59;
+  --text: #2d1f0e;
+  --muted: #9c7f65;
+  --white: #ffffff;
+  --shadow: 0 4px 24px rgba(139,94,60,0.12);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Sarabun', sans-serif;
+  line-height: 1.6;
+}
+
+/* ── NAVBAR ── */
+nav {
+  background: var(--white);
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+  box-shadow: 0 2px 12px rgba(139,94,60,0.08);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: 'Prompt', sans-serif;
+  font-weight: 800; font-size: 22px;
+  color: var(--brown-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+.logo span { color: var(--orange); }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a {
+  text-decoration: none; color: var(--muted);
+  font-size: 14px; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--brown); }
+.nav-cta {
+  background: var(--orange); color: white;
+  padding: 8px 20px; border-radius: 99px;
+  font-size: 13px; font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.nav-cta:hover { background: var(--brown); color: white !important; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown) 60%, var(--orange) 100%);
+  padding: 72px 32px 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  color: #ffe8cc; border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 16px; border-radius: 99px;
+  font-size: 13px; font-weight: 600;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero h1 {
+  font-family: 'Prompt', sans-serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800; color: white;
+  line-height: 1.2; margin-bottom: 16px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 em { color: var(--orange-light); font-style: normal; }
+.hero p {
+  color: rgba(255,255,255,0.8);
+  font-size: 16px; max-width: 480px;
+  margin: 0 auto 32px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-search {
+  display: flex; gap: 10px; max-width: 500px;
+  margin: 0 auto;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.hero-search input {
+  flex: 1; padding: 14px 20px;
+  border-radius: 99px; border: none;
+  font-family: 'Sarabun', sans-serif;
+  font-size: 15px; outline: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.hero-search button {
+  background: var(--orange);
+  color: white; border: none;
+  padding: 14px 28px; border-radius: 99px;
+  font-family: 'Prompt', sans-serif;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.2s;
+}
+.hero-search button:hover { background: #d4702f; }
+.hero-pets {
+  font-size: 40px; margin-top: 28px;
+  animation: fadeUp 0.6s 0.4s ease both;
+  opacity: 0.9;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: none; }
+}
+
+/* ── CATEGORIES ── */
+.section { padding: 56px 32px; max-width: 1100px; margin: 0 auto; }
+.section-header {
+  display: flex; align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.section-title {
+  font-family: 'Prompt', sans-serif;
+  font-size: 22px; font-weight: 700; color: var(--brown-dark);
+}
+.section-link {
+  font-size: 13px; color: var(--orange);
+  text-decoration: none; font-weight: 600;
+}
+.section-link:hover { text-decoration: underline; }
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+}
+.cat-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  text-decoration: none; color: var(--text);
+}
+.cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(139,94,60,0.18); }
+.cat-card.active { background: var(--brown-dark); color: white; }
+.cat-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+.cat-name { font-size: 13px; font-weight: 600; }
+.cat-count { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.cat-card.active .cat-count { color: rgba(255,255,255,0.6); }
+
+/* ── PRODUCT GRID ── */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: all 0.25s;
+  display: flex; flex-direction: column;
+}
+.product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(139,94,60,0.2); }
+
+.product-img {
+  height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 72px;
+  position: relative;
+}
+.badge-best {
+  position: absolute; top: 12px; left: 12px;
+  background: var(--orange); color: white;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 99px;
+}
+.badge-sale {
+  position: absolute; top: 12px; right: 12px;
+  background: #e53935; color: white;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 99px;
+}
+
+.product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+.product-brand {
+  font-size: 11px; font-weight: 700;
+  color: var(--orange); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 4px;
+}
+.product-name {
+  font-family: 'Prompt', sans-serif;
+  font-size: 15px; font-weight: 600;
+  color: var(--brown-dark); margin-bottom: 8px;
+  line-height: 1.3;
+}
+.product-desc {
+  font-size: 13px; color: var(--muted);
+  margin-bottom: 12px; flex: 1;
+  line-height: 1.5;
+}
+.stars { color: #f4a92a; font-size: 13px; margin-bottom: 4px; }
+.review-count { font-size: 11px; color: var(--muted); }
+
+.price-row {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.price {
+  font-family: 'Prompt', sans-serif;
+  font-size: 20px; font-weight: 700; color: var(--brown-dark);
+}
+.price-old {
+  font-size: 13px; color: var(--muted);
+  text-decoration: line-through;
+}
+
+.btn-shopee {
+  display: block; width: 100%;
+  background: var(--orange);
+  color: white; border: none;
+  padding: 11px;
+  border-radius: 10px;
+  font-family: 'Prompt', sans-serif;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; text-align: center;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-shopee:hover { background: var(--brown); }
+.btn-shopee::before { content: '🛒 '; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 24px; align-items: center;
+}
+.filter-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.filter-btn {
+  padding: 6px 16px; border-radius: 99px;
+  border: 1.5px solid var(--warm);
+  background: white; font-family: 'Sarabun', sans-serif;
+  font-size: 13px; cursor: pointer;
+  transition: all 0.15s; color: var(--text);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--brown-dark); color: white; border-color: var(--brown-dark);
+}
+
+/* ── ARTICLE SECTION ── */
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.article-card {
+  background: white; border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+  transition: all 0.2s; text-decoration: none; color: var(--text);
+  display: flex; flex-direction: column;
+}
+.article-card:hover { transform: translateY(-4px); }
+.article-img {
+  height: 140px; font-size: 60px;
+  display: flex; align-items: center; justify-content: center;
+}
+.article-body { padding: 16px; flex: 1; }
+.article-tag {
+  font-size: 11px; font-weight: 700;
+  color: var(--orange); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 6px;
+}
+.article-title {
+  font-family: 'Prompt', sans-serif;
+  font-size: 15px; font-weight: 600;
+  color: var(--brown-dark); line-height: 1.4;
+  margin-bottom: 8px;
+}
+.article-meta { font-size: 12px; color: var(--muted); }
+
+/* ── COMPARE SECTION ── */
+.compare-table {
+  background: white; border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+  width: 100%;
+  border-collapse: collapse;
+}
+.compare-table th {
+  background: var(--brown-dark); color: white;
+  padding: 14px 20px; text-align: left;
+  font-family: 'Prompt', sans-serif; font-size: 14px;
+}
+.compare-table td {
+  padding: 14px 20px; border-bottom: 1px solid var(--warm);
+  font-size: 14px;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: var(--warm); }
+.check { color: var(--green); font-size: 16px; }
+.cross { color: #e53935; font-size: 16px; }
+.winner { background: #fff8f0 !important; }
+.winner-badge {
+  font-size: 11px; font-weight: 700;
+  color: var(--orange); margin-left: 6px;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--brown-dark); color: rgba(255,255,255,0.7);
+  text-align: center; padding: 32px;
+  font-size: 13px; margin-top: 40px;
+}
+footer strong { color: white; font-family: 'Prompt', sans-serif; }
+.affiliate-note {
+  background: var(--warm); border-left: 4px solid var(--orange);
+  padding: 12px 20px; border-radius: 8px;
+  font-size: 13px; color: var(--muted);
+  margin: 0 32px 0; max-width: 1100px; margin: 0 auto 32px;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width: 600px) {
+  nav { padding: 0 16px; }
+  .nav-links { display: none; }
+  .section { padding: 40px 16px; }
+  .hero { padding: 48px 16px 56px; }
+  .hero-search { flex-direction: column; }
+}
+
+/* bg colors for product cards */
+.bg-orange { background: linear-gradient(135deg, #fff3ea, #ffe0c4); }
+.bg-blue   { background: linear-gradient(135deg, #eaf4ff, #c8e4ff); }
+.bg-green  { background: linear-gradient(135deg, #eafff0, #c4f0d4); }
+.bg-pink   { background: linear-gradient(135deg, #fff0f5, #ffd6e7); }
+.bg-yellow { background: linear-gradient(135deg, #fffbe8, #fff0b0); }
+.bg-purple { background: linear-gradient(135deg, #f5eeff, #e0cfff); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🐾 Paw<span>Pick</span></div>
+  <div class="nav-links">
+    <a href="#">รีวิวสินค้า</a>
+    <a href="#">เปรียบเทียบ</a>
+    <a href="#">บทความ</a>
+    <a href="#">เกี่ยวกับเรา</a>
+  </div>
+  <a href="#products" class="nav-cta">ดูสินค้าทั้งหมด</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">✨ รีวิวโดยคนรักสัตว์จริงๆ</div>
+  <h1>เลือกสินค้าให้<em>น้องขน</em><br>ได้ง่ายกว่าเดิม</h1>
+  <p>เปรียบเทียบราคา รีวิวจริง และหาสินค้าที่ดีที่สุดจาก Shopee ในที่เดียว</p>
+  <div class="hero-search">
+    <input type="text" placeholder="ค้นหา เช่น อาหารแมว, กรงสุนัข..." />
+    <button>ค้นหา</button>
+  </div>
+  <div class="hero-pets">🐶 🐱 🐹 🐰 🐟</div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">หมวดหมู่สินค้า</h2>
+  </div>
+  <div class="cat-grid">
+    <a class="cat-card active" href="#">
+      <span class="cat-icon">🐱</span>
+      <div class="cat-name">แมว</div>
+      <div class="cat-count">245 สินค้า</div>
+    </a>
+    <a class="cat-card" href="#">
+      <span class="cat-icon">🐶</span>
+      <div class="cat-name">สุนัข</div>
+      <div class="cat-count">312 สินค้า</div>
+    </a>
+    <a class="cat-card" href="#">
+      <span class="cat-icon">🐹</span>
+      <div class="cat-name">สัตว์เล็ก</div>
+      <div class="cat-count">89 สินค้า</div>
+    </a>
+    <a class="cat-card" href="#">
+      <span class="cat-icon">🐟</span>
+      <div class="cat-name">ปลา</div>
+      <div class="cat-count">134 สินค้า</div>
+    </a>
+    <a class="cat-card" href="#">
+      <span class="cat-icon">🐰</span>
+      <div class="cat-name">กระต่าย</div>
+      <div class="cat-count">67 สินค้า</div>
+    </a>
+    <a class="cat-card" href="#">
+      <span class="cat-icon">🦜</span>
+      <div class="cat-name">นก</div>
+      <div class="cat-count">52 สินค้า</div>
+    </a>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="section" id="products" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">🔥 สินค้าแนะนำสำหรับแมว</h2>
+    <a href="#" class="section-link">ดูทั้งหมด →</a>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">กรอง:</span>
+    <button class="filter-btn active">ทั้งหมด</button>
+    <button class="filter-btn">อาหาร</button>
+    <button class="filter-btn">ของเล่น</button>
+    <button class="filter-btn">กระบะทราย</button>
+    <button class="filter-btn">ที่นอน</button>
+    <button class="filter-btn">ราคาต่ำสุด</button>
+  </div>
+
+  <div class="product-grid">
+
+    <div class="product-card">
+      <div class="product-img bg-orange">
+        <span class="badge-best">⭐ อันดับ 1</span>
+        🥣
+      </div>
+      <div class="product-body">
+        <div class="product-brand">Royal Canin</div>
+        <div class="product-name">อาหารแมวโต Indoor Adult 2kg</div>
+        <div class="product-desc">สูตรพิเศษสำหรับแมวเลี้ยงในบ้าน ช่วยลดกลิ่นอุจจาระ</div>
+        <div class="stars">★★★★★ <span class="review-count">(1,204 รีวิว)</span></div>
+        <div class="price-row">
+          <div>
+            <div class="price">฿485</div>
+            <div class="price-old">฿620</div>
+          </div>
+          <span style="font-size:11px;color:var(--green);font-weight:700;">ลด 22%</span>
+        </div>
+        <a href="#" class="btn-shopee">ซื้อบน Shopee</a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img bg-blue">
+        <span class="badge-sale">HOT</span>
+        🧸
+      </div>
+      <div class="product-body">
+        <div class="product-brand">Catit</div>
+        <div class="product-name">ของเล่นแมว Senses 2.0 แทร็กบอล</div>
+        <div class="product-desc">กระตุ้นสัญชาตญาณล่าเหยื่อ เหมาะแมวทุกวัย</div>
+        <div class="stars">★★★★☆ <span class="review-count">(867 รีวิว)</span></div>
+        <div class="price-row">
+          <div>
+            <div class="price">฿299</div>
+            <div class="price-old">฿390</div>
+          </div>
+          <span style="font-size:11px;color:var(--green);font-weight:700;">ลด 23%</span>
+        </div>
+        <a href="#" class="btn-shopee">ซื้อบน Shopee</a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img bg-green">
+        <span class="badge-best">💚 ค่านิยม</span>
+        🪨
+      </div>
+      <div class="product-body">
+        <div class="product-brand">Pettex</div>
+        <div class="product-name">ทรายแมวเบนโทไนต์ กลิ่นลาเวนเดอร์ 10L</div>
+        <div class="product-desc">จับตัวเป็นก้อนเร็ว ดูดซับกลิ่นได้ดีเยี่ยม</div>
+        <div class="stars">★★★★★ <span class="review-count">(2,341 รีวิว)</span></div>
+        <div class="price-row">
+          <div>
+            <div class="price">฿159</div>
+            <div class="price-old">฿199</div>
+          </div>
+          <span style="font-size:11px;color:var(--green);font-weight:700;">ลด 20%</span>
+        </div>
+        <a href="#" class="btn-shopee">ซื้อบน Shopee</a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img bg-pink">
+        😴
+      </div>
+      <div class="product-body">
+        <div class="product-brand">Zeedog</div>
+        <div class="product-name">ที่นอนแมวทรงโดนัท นุ่มพิเศษ M</div>
+        <div class="product-desc">วัสดุ Memory Foam ซักได้ เหมาะสำหรับแมวทุกสายพันธุ์</div>
+        <div class="stars">★★★★☆ <span class="review-count">(543 รีวิว)</span></div>
+        <div class="price-row">
+          <div>
+            <div class="price">฿349</div>
+            <div class="price-old">฿450</div>
+          </div>
+          <span style="font-size:11px;color:var(--green);font-weight:700;">ลด 22%</span>
+        </div>
+        <a href="#" class="btn-shopee">ซื้อบน Shopee</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">📊 เปรียบเทียบอาหารแมวยอดนิยม</h2>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>สินค้า</th>
+          <th>ราคา / kg</th>
+          <th>โปรตีน</th>
+          <th>Grain-Free</th>
+          <th>สำหรับแมวแก่</th>
+          <th>คะแนน</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="winner">
+          <td><strong>Royal Canin Indoor</strong> <span class="winner-badge">👑 แนะนำ</span></td>
+          <td>฿242</td>
+          <td>32%</td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐ 4.8</td>
+          <td><a href="#" class="btn-shopee" style="padding:6px 14px;font-size:12px;display:inline-block;width:auto">ซื้อ</a></td>
+        </tr>
+        <tr>
+          <td><strong>Whiskas Adult</strong></td>
+          <td>฿98</td>
+          <td>26%</td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="cross">✗</span></td>
+          <td>⭐ 4.2</td>
+          <td><a href="#" class="btn-shopee" style="padding:6px 14px;font-size:12px;display:inline-block;width:auto">ซื้อ</a></td>
+        </tr>
+        <tr>
+          <td><strong>Me-O Persian</strong></td>
+          <td>฿120</td>
+          <td>28%</td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐ 4.4</td>
+          <td><a href="#" class="btn-shopee" style="padding:6px 14px;font-size:12px;display:inline-block;width:auto">ซื้อ</a></td>
+        </tr>
+        <tr>
+          <td><strong>Orijen Cat</strong></td>
+          <td>฿680</td>
+          <td>40%</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐ 4.9</td>
+          <td><a href="#" class="btn-shopee" style="padding:6px 14px;font-size:12px;display:inline-block;width:auto">ซื้อ</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ARTICLES -->
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">📖 บทความแนะนำ</h2>
+    <a href="#" class="section-link">ดูทั้งหมด →</a>
+  </div>
+  <div class="article-grid">
+    <a href="#" class="article-card">
+      <div class="article-img bg-orange">🐱</div>
+      <div class="article-body">
+        <div class="article-tag">อาหารแมว</div>
+        <div class="article-title">อาหารแมวยี่ห้อไหนดีที่สุดในปี 2025?</div>
+        <div class="article-meta">อ่าน 5 นาที · 12,400 วิว</div>
+      </div>
+    </a>
+    <a href="#" class="article-card">
+      <div class="article-img bg-blue">🧪</div>
+      <div class="article-body">
+        <div class="article-tag">สุขภาพ</div>
+        <div class="article-title">วิธีเลือกทรายแมวให้เหมาะกับบ้าน — ไม่ฟุ้ง ไม่มีกลิ่น</div>
+        <div class="article-meta">อ่าน 4 นาที · 8,200 วิว</div>
+      </div>
+    </a>
+    <a href="#" class="article-card">
+      <div class="article-img bg-green">💊</div>
+      <div class="article-body">
+        <div class="article-tag">สุขภาพ</div>
+        <div class="article-title">5 สัญญาณที่บอกว่าแมวของคุณกินอาหารไม่เหมาะสม</div>
+        <div class="article-meta">อ่าน 6 นาที · 15,700 วิว</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- AFFILIATE NOTE -->
+<div class="section" style="padding-top:0">
+  <div class="affiliate-note">
+    ⚠️ <strong>Disclosure:</strong> PawPick มีการใช้ Affiliate Links จาก Shopee — หากคุณซื้อสินค้าผ่านลิงก์ของเรา เราจะได้รับค่าคอมมิชชั่นเล็กน้อยโดยไม่มีค่าใช้จ่ายเพิ่มเติมจากคุณ ขอบคุณที่สนับสนุนเราครับ 🙏
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>🐾 PawPick</strong> — เว็บเปรียบเทียบสินค้าสัตว์เลี้ยงอันดับ 1 ของไทย<br>
+  <span style="font-size:12px;margin-top:8px;display:block">© 2025 PawPick · ทำด้วยความรักต่อสัตว์เลี้ยง 🐾</span>
+</footer>
+
+<script>
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+// Category cards
+document.querySelectorAll('.cat-card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
